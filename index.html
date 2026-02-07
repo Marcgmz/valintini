@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Be My Valentine 💘</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(-45deg, #ff9a9e, #fad0c4, #fbc2eb, #a18cd1);
+      background-size: 400% 400%;
+      animation: bgMove 12s ease infinite;
+      font-family: "Poppins", sans-serif;
+      overflow: hidden;
+    }
+
+    @keyframes bgMove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .card {
+      width: min(92%, 420px);
+      padding: 32px 26px 38px;
+      background: rgba(255,255,255,0.78);
+      backdrop-filter: blur(18px);
+      border-radius: 28px;
+      text-align: center;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.25);
+      animation: cardIn 0.8s ease;
+      position: relative;
+    }
+
+    /* Primera pantalla estilo Stitch */
+    .card.stitch {
+      background: rgba(210, 230, 255, 0.9);
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(30px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Header image */
+    .header-img {
+      width: 100%;
+      border-radius: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.18);
+    }
+
+    .emoji {
+      font-size: 64px;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-family: "Playfair Display", serif;
+      font-size: 26px;
+      color: #4a1c2f;
+      margin-bottom: 26px;
+    }
+
+    .buttons {
+      position: relative;
+      height: 80px;
+    }
+
+    button {
+      padding: 14px 32px;
+      border-radius: 40px;
+      border: none;
+      font-size: 15px;
+      cursor: pointer;
+      transition: 0.25s;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    #yes {
+      background: linear-gradient(135deg, #ff4d6d, #ff758f);
+      color: white;
+      margin-right: 10px;
+    }
+
+    #no {
+      background: white;
+      color: #777;
+      position: absolute;
+      left: 55%;
+    }
+
+    .hidden { display: none; }
+
+    .question-title {
+      font-weight: 500;
+      margin-bottom: 18px;
+    }
+
+    .answers button {
+      display: block;
+      width: 100%;
+      margin: 10px 0;
+      background: #fff;
+      color: #333;
+    }
+
+    .answers button.correct {
+      background: linear-gradient(135deg, #7ed957, #4cc9a6);
+      color: white;
+    }
+
+    .answers button.wrong {
+      background: #ffd6d6;
+    }
+
+    .next-btn {
+      margin-top: 20px;
+      background: linear-gradient(135deg, #a18cd1, #fbc2eb);
+      color: white;
+    }
+
+    .hint {
+      margin-top: 20px;
+      font-size: 13px;
+      font-style: italic;
+      color: #666;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="card stitch" id="card">
+  <img src="tix.png" alt="header" class="header-img">
+
+  <div class="emoji" id="emoji"></div>
+  <h2 id="title">Marianne,<br>will you be my Valentine?</h2>
+
+  <div class="buttons" id="mainButtons">
+    <button id="yes">Sí 💘</button>
+    <button id="no">No 🙈</button>
+  </div>
+
+  <div class="hint" id="hint">si dius que no bocau…</div>
+
+  <div id="stepContent" class="hidden"></div>
+</div>
+
+<audio id="hoverSound" src="https://assets.mixkit.co/sfx/preview/mixkit-cartoon-voice-laugh-343.mp3"></audio>
+
+<script>
+  const noBtn = document.getElementById("no");
+  const yesBtn = document.getElementById("yes");
+  const hoverSound = document.getElementById("hoverSound");
+  const stepContent = document.getElementById("stepContent");
+  const mainButtons = document.getElementById("mainButtons");
+  const title = document.getElementById("title");
+  const emoji = document.getElementById("emoji");
+  const hint = document.getElementById("hint");
+  const card = document.getElementById("card");
+
+  noBtn.addEventListener("mouseenter", () => {
+    hoverSound.currentTime = 0;
+    hoverSound.play();
+    noBtn.style.left = Math.random() * 200 + "px";
+    noBtn.style.top = Math.random() * 40 + "px";
+  });
+
+  yesBtn.addEventListener("click", startChallenge);
+
+  function startChallenge() {
+    confetti({ particleCount: 180, spread: 100 });
+
+    card.classList.remove("stitch"); // vuelve al rosita
+    mainButtons.classList.add("hidden");
+    hint.classList.add("hidden");
+
+    emoji.textContent = "";
+    title.innerHTML = "Antes de ser mi Valentine…<br>has de responder bien 💌";
+
+    stepContent.classList.remove("hidden");
+    stepContent.innerHTML = `
+      <button class="next-btn" onclick="showQuestion()">Next ➜</button>
+    `;
+  }
+
+  function showQuestion() {
+    emoji.textContent = "💖";
+    title.textContent = "";
+
+    stepContent.innerHTML = `
+      <div class="question-title">
+        ¿Qué te apetece?
+      </div>
+
+      <div class="answers">
+        <button class="correct" onclick="correctAnswer()">Cochesitus 🏎️</button>
+        <button class="wrong" onclick="wrongAnswer()">Comilona y finde tranqui</button>
+      </div>
+    `;
+  }
+
+  function correctAnswer() {
+    confetti({ particleCount: 220, spread: 120 });
+
+    title.textContent =
+      "Llegas a decir que comilona y finde chill y me jodes el plan 😌";
+
+    stepContent.innerHTML = `
+      <p style="margin-bottom:20px;">Molt bé Mari 💖</p>
+      <button class="next-btn" onclick="showCoupon()">Next ➜</button>
+    `;
+  }
+
+  function showCoupon() {
+    emoji.textContent = "🏎️💘";
+    title.textContent = "Cuponsito para finde de cochesitus";
+
+    stepContent.innerHTML = `
+      <img 
+        src="Cuponsito.png" 
+        alt="Cuponsito cochesitus"
+        style="
+          width:100%;
+          margin-top:20px;
+          border-radius:18px;
+          box-shadow:0 15px 35px rgba(0,0,0,0.25);
+        "
+      >
+    `;
+  }
+
+  function wrongAnswer() {
+    alert("Ups 😜 intenta otra vez");
+  }
+</script>
+
+</body>
+</html>
